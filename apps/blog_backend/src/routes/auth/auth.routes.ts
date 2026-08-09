@@ -9,10 +9,6 @@ authRouter.post('/login', (ctx) => {
   ctx.json({ message: 'Login successful' });
 });
 
-
-
-
-
 authRouter.post('/register', async (ctx) => {
 
   const { email, password, first_name, last_name } = ctx.body as RegisterRequestBody;
@@ -23,19 +19,13 @@ authRouter.post('/register', async (ctx) => {
     return;
   }
 
-  console.log("[auth-routh]: i'm Pass");
-
-
+  console.log("[auth-router]: i'm Pass");
 
   // Implement registration logic here
 
   const result = await registerService({ email, password, first_name, last_name });
 
   ctx.json({ message: 'User registered successfully', result });
-
-
-
-
 
 
 });

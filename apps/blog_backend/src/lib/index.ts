@@ -1,4 +1,3 @@
-
 export const emailNormalizer = (email: string): string => {
   const normalized = email.toLowerCase().trim();
 
@@ -22,7 +21,6 @@ export const emailNormalizer = (email: string): string => {
   let canonicalLocalPart = localPart;
 
   if (providersWithPlusAliases.has(normalizedDomain)) {
-    // Remove +tag
     canonicalLocalPart = canonicalLocalPart.split("+")[0];
   }
 

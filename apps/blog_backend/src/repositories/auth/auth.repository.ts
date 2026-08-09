@@ -1,6 +1,4 @@
-
-
-import {prisma} from '@quill/db'
+import { prisma } from '@quill/db';
 
 export class AuthRepository {
 
