@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useNavigate } from "react-router";
+
 
 type RegisterFormData = {
   email: string;
@@ -11,8 +13,12 @@ type RegisterFormData = {
 const RegisterForm = () => {
   const reactAppUrl = 'http://localhost:8080';
 
+
+
   const [serverError, setServerError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+
+  let navigate = useNavigate();
 
   const {
     register,
@@ -47,7 +53,15 @@ const RegisterForm = () => {
       setSuccessMessage(result.message);
       console.log('Registration successful:', result);
 
-      // reset();
+      // save the email and authId in localStorage
+      localStorage.setItem('email', result.result.email);
+      localStorage.setItem('authId', result.result.authId);
+
+      setTimeout(() => {
+        navigate('/verification');
+      }, 2000);
+
+
     } catch (error) {
       if (error instanceof Error) {
         setServerError(error.message);

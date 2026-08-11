@@ -29,4 +29,25 @@ export class AuthRepository {
   }
 
 
+  async findUserById(id: string) {
+    return await prisma.auth.findUnique({
+      where: {
+        id,
+      },
+    });
+  }
+
+
+  async updateAccountStatus(id: string, status: string) {
+    return await prisma.auth.update({
+      where: {
+        id,
+      },
+      data: {
+        status: status,
+      },
+    });
+  }
+
+
 }

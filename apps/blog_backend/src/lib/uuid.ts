@@ -1,8 +1,19 @@
 import { v4 as uuidv4 } from 'uuid';
 
-export const generateVerificationCode = (): string => {
-  const code = uuidv4().replace(/-/g, '').slice(0, 6);
-  return code;
+
+
+export const generateCode = (): string => {
+  return uuidv4().replace(/-/g, '').slice(0, 6);
+}
+
+
+export const generateVerificationCode = () => {
+  const code = generateCode();
+  const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes from now
+
+  return { code, expiresAt };
+
+
 };
 
 

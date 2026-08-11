@@ -4,6 +4,7 @@ import HomePage from './page/HomePage';
 import LoginPage from './page/LoginPage';
 import NotFound from './page/NotFound';
 import RegisterPage from './page/RegisterPage';
+import Verification from './page/Verification';
 
 const App = () => {
   return (
@@ -13,6 +14,8 @@ const App = () => {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/verification" element={<Verification />} />
+
 
             <Route path="*" element={<NotFound />} />
             <Route path="/" element={<HomePage />} />

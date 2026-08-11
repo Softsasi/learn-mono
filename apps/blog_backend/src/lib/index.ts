@@ -32,6 +32,14 @@ export const emailNormalizer = (email: string): string => {
   return `${canonicalLocalPart}@${normalizedDomain}`;
 };
 
+
+
+export const simpleEmailNormalizer = (email: string): string => {
+  const normalized = email.toLowerCase().trim();
+
+  return normalized;
+}
+
 export const userNameGenerator = (firstName: string, lastName: string): string => {
   const firstPart = firstName.toLowerCase().trim();
   const lastPart = lastName.toLowerCase().trim();
