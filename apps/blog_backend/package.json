@@ -19,6 +19,7 @@
     "@quill/db": "workspace:*",
     "argon2": "^0.44.0",
     "dotenv": "^17.4.2",
+    "jose": "^6.2.8",
     "nextrush": "^4.0.1",
     "nodemailer": "^9.0.3",
     "uuid": "^14.0.1"

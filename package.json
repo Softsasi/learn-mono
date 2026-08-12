@@ -2,7 +2,7 @@
   "name": "my-app",
   "private": true,
   "scripts": {
-    "dev": "pnpm -r dev",
+    "dev": "pnpm --filter '{./apps/**}' dev",
     "build": "pnpm -r build"
   },
   "devDependencies": {

@@ -8,6 +8,7 @@ import { generateVerificationCode } from '../../lib/uuid.js';
 import { AuthRepository } from '../../repositories/auth/auth.repository.js';
 import type { RegisterRequestBody } from '../../types/index.js';
 import { VerificationRepository } from '../../repositories/verification/verification.repository.js';
+import { config } from '../../config/index.js';
 
 const authRepository = new AuthRepository();
 const verificationRepository = new VerificationRepository();
@@ -26,7 +27,9 @@ export const registerService = async ({ email, password, first_name, last_name }
     }
 
   const userName = userNameGenerator(first_name, last_name);
-  const hashedPassword = await argon2.hash(password);
+  const hashedPassword = await argon2.hash(password, {
+    secret: Buffer.from(config.argon2SecretKey, 'utf-8'),
+  });
 
   const user = await authRepository.createUser({
     modifiedEmail, hashedPassword, userName, first_name, last_name
@@ -51,5 +54,3 @@ export const registerService = async ({ email, password, first_name, last_name }
 
   return { message: 'User registered successfully', email: modifiedEmail, authId: user.id };
 }
-
-

@@ -8,7 +8,15 @@ const authRepo = new AuthRepository()
 
 
 export const verifyService = async ({ authId, code }: { authId: string; code: string }) => {
-  const verificationRecord = await verificationRepository.findVerificationCode({ authId, code });
+
+
+
+console.log({
+  authId,
+  code
+});
+
+  const verificationRecord = await verificationRepository.findVerificationCode({ authId, code:code.toLocaleLowerCase() });
 
   if (!verificationRecord) {
     return { error: 'Invalid verification code', status: 400 };
@@ -24,6 +32,9 @@ export const verifyService = async ({ authId, code }: { authId: string; code: st
 
   // Update the user's account status to 'active'
   await authRepo.updateAccountStatus(authId, Status.ACTIVE);
+
+  console.log(`I'm insidde appp`);
+
 
   // update the verification code status to 'used'
   await verificationRepository.updateVerificationCodeStatus({ authId, code, status: 'VERIFIED' });

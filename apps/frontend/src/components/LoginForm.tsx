@@ -1,7 +1,27 @@
 import { useForm } from 'react-hook-form';
+import { appConfig } from '../config';
 
 const LoginForm = () => {
-  const {  handleSubmit } = useForm();
+  const {  handleSubmit, register } = useForm();
+
+
+  const onSubmit = async (data: any) => {
+    // console.log(data);
+
+    const response = await fetch(`${appConfig.apiBaseUrl}/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+
+    const result = await response.json();
+
+    console.log(result);
+
+
+  }
 
   return (
     <>
@@ -11,7 +31,7 @@ const LoginForm = () => {
       </legend>
 
       <form
-        onSubmit={handleSubmit((data) => console.log(data))}
+        onSubmit={handleSubmit((data) => onSubmit(data))}
         className="flex flex-col gap-4"
       >
         <div className="flex flex-col gap-2">
@@ -20,6 +40,7 @@ const LoginForm = () => {
             type="email"
             id="email"
             className="border border-gray-300 rounded-md p-2"
+            {...register('email', { required: true })}
           />
         </div>
         <div className="flex flex-col gap-2">
@@ -28,6 +49,7 @@ const LoginForm = () => {
             type="password"
             id="password"
             className="border border-gray-300 rounded-md p-2"
+            {...register('password', { required: true })}
           />
         </div>
         <button

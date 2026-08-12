@@ -10,4 +10,7 @@ export const config = {
   port: Number(process.env.PORT ?? 8080),
   host: process.env.HOST ?? '0.0.0.0',
   nodeEnv: process.env.NODE_ENV ?? 'development',
+  databaseUrl: process.env.DATABASE_URL ?? 'postgresql://postgres:mysecretpassword@localhost:5433/blog_db',
+  argon2SecretKey: process.env.ARGON2_SECRET_KEY ?? 'vuijorcwwvnyevzr',
+  jwtSecretKey: process.env.JWT_SECRET_KEY ?? 'vuijorcwwvnyevzr',
 };

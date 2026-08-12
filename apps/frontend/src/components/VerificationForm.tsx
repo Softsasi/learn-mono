@@ -1,22 +1,32 @@
 
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router'
 
 interface VerificationFormProps {
-
   onResend?: () => void
   email?: string | null
   authId?: string | null
 }
 
-const VerificationForm: React.FC<VerificationFormProps> = ({
+interface VerificationResponse {
+  message?: string
+  verificationResult?: {
+    message?: string
+    status?: number
+  }
+}
 
+const VerificationForm: React.FC<VerificationFormProps> = ({
   onResend,
   email,
   authId,
 }) => {
+  const navigate = useNavigate()
+
   const [inputCode, setInputCode] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [isVerified, setIsVerified] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -32,21 +42,39 @@ const VerificationForm: React.FC<VerificationFormProps> = ({
     setIsLoading(true)
 
     try {
-
-
-
       const result = await fetch('http://localhost:8080/auth/verify', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ code: code.toLocaleLowerCase(), email, authId }),
+        body: JSON.stringify({
+          code,
+          email,
+          authId,
+        }),
       })
 
+      const data: VerificationResponse = await result.json()
 
+      if (!result.ok) {
+        throw new Error(
+          data.verificationResult?.message ||
+          data.message ||
+          'Verification failed'
+        )
+      }
+
+      // Verification successful
+      setIsVerified(true)
+      setInputCode('')
     } catch (error) {
       console.error(error)
-      setError('Invalid verification code. Please try again.')
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Invalid verification code. Please try again.'
+      )
     } finally {
       setIsLoading(false)
     }
@@ -57,6 +85,60 @@ const VerificationForm: React.FC<VerificationFormProps> = ({
     setError('')
     onResend?.()
   }
+
+  // ─────────────────────────────────────────────
+  // SUCCESS UI
+  // ─────────────────────────────────────────────
+
+  if (isVerified) {
+    return (
+      <div className="flex justify-center items-center min-h-screen bg-gradient-to-br from-green-50 to-green-100 px-4">
+        <div className="bg-white rounded-2xl p-8 w-full max-w-md shadow-xl text-center">
+
+          {/* Success Icon */}
+          <div className="flex justify-center mb-6">
+            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center">
+              <svg
+                className="w-10 h-10 text-green-500"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M5 13l4 4L19 7"
+                />
+              </svg>
+            </div>
+          </div>
+
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">
+            Account Verified
+          </h2>
+
+          <p className="text-gray-600 text-sm mb-6">
+            Your account has been successfully verified.
+            You can now log in to your account.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => navigate('/login')}
+            className="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition"
+          >
+            Continue to Login
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  // ─────────────────────────────────────────────
+  // VERIFICATION FORM
+  // ─────────────────────────────────────────────
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-gradient-to-br from-green-50 to-green-100 px-4">
@@ -92,14 +174,16 @@ const VerificationForm: React.FC<VerificationFormProps> = ({
         <p className="text-gray-600 text-center text-sm mb-6">
           We've sent a verification code to{' '}
           {email ? (
-            <span className="font-medium text-gray-900">{email}</span>
+            <span className="font-medium text-gray-900">
+              {email}
+            </span>
           ) : (
             'your email'
           )}
           . Please enter it below to verify your account.
         </p>
 
-        {/* Verification Input */}
+        {/* Input */}
         <div className="mb-4">
           <label
             htmlFor="verification-code"

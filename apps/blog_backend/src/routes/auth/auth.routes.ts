@@ -2,13 +2,8 @@ import { createRouter } from 'nextrush';
 import { registerService } from '../../services/auth/register.service.js';
 import type { RegisterRequestBody } from '../../types/index.js';
 import { verifyService } from '../../services/auth/verification.server.js';
+import { loginService } from '../../services/auth/login.service.js';
 export const authRouter = createRouter();
-
-authRouter.post('/login', (ctx) => {
-  // Implement login logic here
-  ctx.status = 200;
-  ctx.json({ message: 'Login successful' });
-});
 
 authRouter.post('/register', async (ctx) => {
 
@@ -41,10 +36,6 @@ authRouter.post('/verify', async (ctx) => {
     return;
   }
 
-  console.log({
-    code, email, authId
-  });
-
 
   // Implement verification logic here
 
@@ -54,3 +45,33 @@ authRouter.post('/verify', async (ctx) => {
 
   ctx.json({ message: 'Verification successful',  verificationResult});
 });
+
+
+authRouter.post('/login',async (ctx)=>{
+
+  const { email, password } = ctx.body as { email: string; password: string };
+
+  console.log(ctx);
+  
+
+  if (!email || !password) {
+    ctx.status = 400;
+    ctx.json({ message: 'Email and password are required' });
+    return;
+  }
+
+  // Implement login logic here
+  // For example, you can call a login service to authenticate the user
+  const loginResult = await loginService({ email, password });
+
+
+  if (!loginResult.success) {
+    ctx.status = loginResult.status;
+    ctx.json({ message: loginResult.message });
+    return;
+  }
+
+  ctx.json({ message: 'Login successful', token: loginResult.token });
+
+
+})
