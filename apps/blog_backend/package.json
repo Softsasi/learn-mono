@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@nextrush/body-parser": "^4.0.0",
+    "@nextrush/cookies": "^1.0.0",
     "@nextrush/cors": "^4.0.0",
     "@nextrush/helmet": "^4.0.0",
     "@quill/db": "workspace:*",

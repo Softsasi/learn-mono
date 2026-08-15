@@ -3,6 +3,7 @@ import { AuthRepository } from '../../repositories/auth/auth.repository.js';
 import argon2 from "argon2";
 import { SignJWT } from 'jose';
 import { LoginHistoryRepository } from '../../repositories/auth/loginHistory.repository.js';
+import { generateJWT } from '../../lib/jwt.js';
 
 
 
@@ -10,7 +11,8 @@ const authRepo = new AuthRepository();
 const loginHistoryRepo = new LoginHistoryRepository();
 
 
-export const loginService = async ({ email, password }: { email: string; password: string }) => {
+
+export const loginService = async ({ email, password, ip, agent }: { email: string; password: string, ip: string, agent: string| string[] }) => {
 
   // step 1: find user
   const user = await authRepo.findUserByEmail(email);
@@ -37,33 +39,35 @@ export const loginService = async ({ email, password }: { email: string; passwor
     return { success: false, message: 'Invalid credentials' , status: 401};
   }
 
-  // step 4: generate jwt token
-  const jwtToken = await new SignJWT({
-    userId: user.id,
-    email: user.email,
-    userName: user.user_name,
-    role: user.role,
-    status: user.status,
-    user_name: user.user_name,
+
+
+  const accessToekn = await generateJWT({ id: user.id, email: user.email, role: user.role, userName: user.user_name, status: user.status}, '1h');
+
+  const refreshToken = await generateJWT({ id: user.id, email: user.email, role: user.role, userName: user.user_name, status: user.status}, '7d');
+
+  const jwtToken = {
+    accessToken: accessToekn,
+    refreshToken: refreshToken
+  }
+
+
+  const user_agent = Array.isArray(agent) ? agent.join(', ') : agent;
+
+
+  // step 5: login history save
+  await loginHistoryRepo.createAppLoginHistory({
+    authId: user.id,
+    ip_address: ip,
+    user_agent: user_agent,
+    location: 'unknown',
+    login_attempt: 1
   })
-      .setProtectedHeader({
-      alg: 'HS256',
-      typ: 'JWT',
-    })
-  .setAudience('blog-app')
-  .setIssuer('blog-app')
-  .setExpirationTime('1h')
-  .sign(new TextEncoder().encode(config.jwtSecretKey));
 
 
-  // // step 5: login history save
-  // await loginHistoryRepo.createAppLoginHistory({
-  //   authId: user.id,
-
-  // })
+  
 
 
-  // step 6: return response
+  // step 7: return response
   return { success: true, message: 'Login successful', token: jwtToken , status: 200};
 
 

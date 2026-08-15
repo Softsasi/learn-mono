@@ -51,8 +51,9 @@ authRouter.post('/login',async (ctx)=>{
 
   const { email, password } = ctx.body as { email: string; password: string };
 
-  console.log(ctx);
-  
+  const ip = ctx.ip;
+  const agent = ctx.headers['user-agent'] || '';
+
 
   if (!email || !password) {
     ctx.status = 400;
@@ -62,7 +63,8 @@ authRouter.post('/login',async (ctx)=>{
 
   // Implement login logic here
   // For example, you can call a login service to authenticate the user
-  const loginResult = await loginService({ email, password });
+  const loginResult = await loginService({ email, password, ip, agent });
+
 
 
   if (!loginResult.success) {
@@ -71,7 +73,13 @@ authRouter.post('/login',async (ctx)=>{
     return;
   }
 
-  ctx.json({ message: 'Login successful', token: loginResult.token });
 
 
+  if(!loginResult.token){
+    ctx.status = 500;
+    ctx.json({ message: 'Internal server error' });
+    return;
+  }
+
+  ctx.json({ message: 'Login successful', loginResult });
 })

@@ -4,6 +4,7 @@ import { createApp, createRouter, errorHandler, listen } from 'nextrush';
 import { config } from './config/index.js';
 import { logger } from './middleware/logger.js';
 import { authRouter } from './routes/auth/auth.routes.js';
+import { cookies } from '@nextrush/cookies';
 
 const router = createRouter();
 const app = createApp({ router });
@@ -13,6 +14,7 @@ app.use(errorHandler({ includeStack: config.nodeEnv !== 'production' }));
 
 // Request logging
 app.use(logger());
+app.use(cookies());
 
 // Middleware
 app.use(cors({
